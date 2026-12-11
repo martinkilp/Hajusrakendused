@@ -24,6 +24,11 @@ fs.createReadStream(path.join(__dirname, "LE.txt"))
         const part = {
             sn: row[0],
             name: row[1].trim(),
+
+            stock: row.slice(3, 7).reduce((sum, value) => {
+                return sum + Number(value.replace(",", "."));
+            }, 0),
+
             priceWithoutTax: Number(row[8].replace(",", ".")),
             brand: row[9],
             price: Number(row[10].replace(",", "."))
@@ -50,6 +55,8 @@ fs.createReadStream(path.join(__dirname, "LE.txt"))
 
 
 
+
+
 app.get("/spare-parts", (req, res) => {
 
     const name = req.query.name;
@@ -61,7 +68,7 @@ app.get("/spare-parts", (req, res) => {
 
     let results = spareParts;
 
-    
+
     if (!Number.isSafeInteger(page) || page < 1) {
         return res.status(400).json({
             error: "Vigane lehekülje number"
@@ -69,7 +76,7 @@ app.get("/spare-parts", (req, res) => {
     }
 
 
-    
+
     if ([name, sn, sort].some(value =>
         value !== undefined && typeof value !== "string"
     )) {
@@ -78,21 +85,21 @@ app.get("/spare-parts", (req, res) => {
         });
     }
 
-    
+
     if (name) {
         results = results.filter(part =>
             part.name.toLowerCase().includes(name.toLowerCase())
         );
     }
 
-    
+
     if (sn) {
         results = results.filter(part =>
             part.sn.includes(sn)
         );
     }
 
-    
+
     if (sort === "price") {
         results = [...results].sort((a, b) =>
             a.price - b.price
